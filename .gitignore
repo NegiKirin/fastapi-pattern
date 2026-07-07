@@ -1,0 +1,5 @@
+.claude/
+.mcp.json
+.repo-pattern.json
+.repo-pattern.lock.json
+CLAUDE.md
