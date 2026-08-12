@@ -1,5 +1,7 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
 .claude/
 .mcp.json
-.repo-pattern.json
-.repo-pattern.lock.json
 CLAUDE.md
