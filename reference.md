@@ -32,7 +32,7 @@ app/
 │   └── v1/
 │       ├── router.py
 │       ├── deps.py
-│       └── endpoints/
+│       └── routers/
 │           └── <domain>.py
 ├── schemas/
 │   ├── base.py
@@ -249,9 +249,35 @@ SlowAPI supports FastAPI/Starlette rate limiting, but its docs call it alpha qua
 
 FastAPI supports overriding dependencies in tests via `app.dependency_overrides`.
 
-Rules:
+Organize tests by test level, then mirror only the application layers that need tests:
 
-- Endpoint tests override auth, settings, external clients, and sessions as needed.
-- Service tests use fake repositories/clients.
-- Repository tests use a test database/session.
+```text
+app/
+└── tests/
+    ├── conftest.py
+    ├── unit/
+    │   ├── core/
+    │   │   └── test_security.py
+    │   ├── schemas/
+    │   │   └── test_users.py
+    │   └── services/
+    │       └── users/
+    │           └── test_users_service.py
+    ├── integration/
+    │   ├── api/
+    │   │   └── v1/
+    │   │       └── test_users.py
+    │   ├── integrations/
+    │   │   └── test_payment_client.py
+    │   └── repositories/
+    │       └── test_users_repository.py
+    └── e2e/
+        ├── conftest.py
+        └── test_user_journey.py
+```
+
+- `unit/`: Tests one unit without HTTP, DB, cache, queues, or external providers. Service tests use fake repositories/clients.
+- `integration/`: Tests layer boundaries. Endpoint tests are integration tests because they exercise routers, schemas, dependencies, and services. Repository tests use a test database/session.
+- `e2e/`: Tests critical user journeys through a running app, using sandbox dependencies where needed. Do not create this directory until the project has a deployment or container stack to exercise.
+- Keep shared fixtures and dependency overrides in `tests/conftest.py`; keep E2E-only fixtures in `tests/e2e/conftest.py`.
 - Reset overrides after tests with `app.dependency_overrides = {}`.
