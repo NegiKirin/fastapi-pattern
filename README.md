@@ -30,6 +30,13 @@ For daily development, [install the architecture rules separately](references/in
 
 ## Verify the bundle
 
-Run `node --test scripts/tests/*.test.mjs` from this repository. To verify the starter itself, follow the commands in its README from a freshly initialized directory.
+From the repository root, run the initializer tests and the template architecture regression tests:
+
+```sh
+node --test scripts/tests/*.test.mjs
+uv run --project template --locked pytest scripts/tests/test_architecture.py
+```
+
+To verify the starter itself, follow the commands in its README from a freshly initialized directory.
 
 The initializer is adapted from [rust-web-service-pattern](https://github.com/NegiKirin/rust-web-service-pattern); see its [MIT notice](scripts/LICENSE.rust-web-service).

@@ -51,9 +51,11 @@ uv run --locked ruff format --check .
 uv run --locked lint-imports --no-cache
 ```
 
-Ruff checks Python code and formatting. Import Linter checks static dependency boundaries declared in `pyproject.toml`: routers and middleware do not import persistence directly, services do not import database models or drivers directly, and persistence does not depend on use cases or HTTP. Keep repository wiring in `app/api/v1/deps.py`; a router can import that provider without importing the repository itself.
+Ruff checks Python code and formatting. Import Linter checks static dependency boundaries declared in `pyproject.toml`: routers and middleware do not import persistence directly, services do not import database models or drivers directly, and persistence does not depend on use cases or HTTP. Keep repository wiring in a dependency provider such as `app/api/v1/deps.py`; a router can import that provider without importing the repository itself.
 
-When adding a router package (for example `app.api.v2.routers`), add it to the router contract. Keep `__init__.py` in application packages so the linter scans them. The command fails on broken contracts without starting the app or connecting to PostgreSQL. Run it explicitly; it is not part of pytest and cannot check business logic, transaction ownership, or dynamic imports.
+The router contract covers `app.api.<version>.routers` packages and their submodules, so `app.api.v2.routers` needs no config change. Keep `__init__.py` in application packages so the linter scans them. Add routers outside this layout to the contract explicitly.
+
+Run `lint-imports` separately from pytest. It checks the project's static imports without starting the app or connecting to PostgreSQL; it does not verify business logic, transaction ownership, or dynamic imports.
 
 To apply safe Ruff fixes locally, run `uv run --locked ruff check --fix .` followed by `uv run --locked ruff format .`, then review the diff. Ruff and Import Linter are development dependencies omitted by `uv sync --locked --no-dev`.
 
