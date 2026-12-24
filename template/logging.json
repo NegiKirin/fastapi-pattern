@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "filters": {
+    "reported_request_error": {"()": "app.core.logger.ReportedRequestErrorFilter"}
+  },
+  "formatters": {
+    "json": {"()": "app.core.logger.JsonFormatter"}
+  },
+  "handlers": {
+    "stdout": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout", "formatter": "json"},
+    "discard_access": {"class": "logging.NullHandler"}
+  },
+  "loggers": {
+    "uvicorn": {"handlers": [], "level": "INFO", "propagate": true},
+    "uvicorn.error": {"handlers": [], "level": "INFO", "propagate": true, "filters": ["reported_request_error"]},
+    "uvicorn.access": {"handlers": ["discard_access"], "level": "INFO", "propagate": false}
+  },
+  "root": {"handlers": ["stdout"], "level": "INFO"}
+}

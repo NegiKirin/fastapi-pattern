@@ -1,0 +1,64 @@
+[project]
+name = "fastapi-example"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic",
+    "asyncpg",
+    "fastapi",
+    "pydantic>=2,<3",
+    "pydantic-settings",
+    "sqlalchemy[asyncio]>=2,<3",
+    "starlette",
+    "uvicorn",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["httpx2", "import-linter", "pytest", "pytest-cov", "ruff"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Routers and middleware do not import persistence directly"
+type = "forbidden"
+source_modules = ["app.api.v1.routers", "app.middleware"]
+forbidden_modules = ["app.repositories", "app.models", "sqlalchemy", "asyncpg"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Services and persistence do not depend on HTTP or app wiring"
+type = "forbidden"
+source_modules = ["app.services", "app.repositories", "app.models"]
+forbidden_modules = ["app.api", "app.core.dependencies", "app.main", "app.schemas", "fastapi", "starlette"]
+
+[[tool.importlinter.contracts]]
+name = "Persistence does not import services"
+type = "forbidden"
+source_modules = ["app.repositories", "app.models"]
+forbidden_modules = ["app.services"]
+
+[[tool.importlinter.contracts]]
+name = "Services do not import database models or drivers directly"
+type = "forbidden"
+source_modules = ["app.services"]
+forbidden_modules = ["app.models", "sqlalchemy", "asyncpg"]
+allow_indirect_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["app/tests"]

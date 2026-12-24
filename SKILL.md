@@ -1,62 +1,21 @@
 ---
-description: Use when building or reviewing FastAPI backends with routers, services, repositories, schemas, async SQLAlchemy, Alembic, optional technical services, integrations, and production-ready API conventions.
+name: fastapi-pattern
+description: Review a FastAPI service or initialize one from the bundled starter.
+disable-model-invocation: true
+argument-hint: 'review [--target PATH] | init --name NAME [--target PATH] [--overwrite]'
 ---
 
-# FastAPI Pattern
+# FastAPI pattern
 
-Use this skill when the user asks to create, review, or refactor a FastAPI backend.
+Parse `$ARGUMENTS` as `review` or `init` with the options above. Ask when the mode or target is unclear. Resolve relative targets from the caller's working directory; default to its Git root or the current directory outside Git. Pass values as literal arguments, never as shell source.
 
-## Common stack
+## `review`
 
-Use only what the project needs:
+Read the [review procedure](references/review.md) and [architecture rules](rules/fastapi-pattern/architecture.md). Report the target, traced flow, ranked findings, and unverified checks. Stop without writing to the target or running its code.
 
-- Python 3.12+
-- FastAPI
-- Pydantic v2 / Pydantic Settings
-- pytest, pytest-asyncio, httpx
-- SQLAlchemy 2.0 async + Alembic + PostgreSQL, when the app uses a database
-- Redis, Celery, JWT, S3, AI clients, rate limiting, only when the feature exists
+## `init`
 
-## Architecture rule
-
-```text
-Router → Service → Repository → Database
-       ↓
- Middleware + Dependencies
-```
-
-This structure is a menu, not a checklist. Keep endpoints thin, but do not create empty layers or optional folders before the project needs them.
-
-## Before writing code
-
-1. Check the existing project structure first.
-2. Reuse existing dependencies and patterns.
-3. Prefer the smallest working diff.
-4. Add tests for new behavior when code is changed.
-5. Keep security checks at trust boundaries: input validation, auth, secrets, CORS, and database access.
-6. Use `lifespan` for app-wide resources such as DB engines, Redis, HTTP clients, or ML/AI clients.
-
-## Must
-
-- Validate request input with Pydantic schemas.
-- Use `response_model` on endpoints.
-- Use `Depends()` for dependencies and auth.
-- Keep secrets in settings/environment, never source code.
-- Use async I/O for database and external service calls.
-- Raise domain/application errors consistently.
-- If the project uses Alembic, add migrations for model changes.
-
-## Never
-
-- Never put raw SQL in router or service layers.
-- Never instantiate shared technical services directly inside endpoints.
-- Never let endpoints contain business workflows.
-- Never swallow errors silently.
-- Never add speculative abstractions.
-
-## Reference files
-
-Read these only when needed:
-
-- `reference.md` — full project structure and layer conventions.
-- `examples.md` — copyable FastAPI snippets.
+1. **Preview.** Read the [init procedure](references/init.md). Ask for the project name if missing; do not infer it. Run `node "${CLAUDE_SKILL_DIR}/scripts/init_project.mjs" --name NAME` from the caller's directory, passing the name and optional target as separate quoted arguments. Include `--overwrite` only if explicitly requested. Omit `--apply`. Obtain an absolute destination, complete file actions, and a `PLAN_ID` or blocker.
+2. **Confirm.** Show the exact destination and all file actions. List each replacement and explain the backup. Stop if blocked or no files will change. Otherwise wait for explicit approval of this exact preview; requesting init is not approval.
+3. **Apply.** Add `--apply PLAN_ID` with the same name, target, and overwrite mode. If the plan changed, preview again and request fresh approval. Report completion or partial writes and any backup location. Inspect the destination before retrying after an I/O error.
+4. **Hand off.** Point to [manual setup](references/init.md#set-up-the-new-app-manually) and [optional rule installation](references/init.md#install-project-rules-separately-optional). Init does not install dependencies or rules, build, or run the app.
