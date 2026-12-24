@@ -90,7 +90,7 @@ FastAPI's official bigger-applications guide shows splitting `main.py`, dependen
 - Owns business rules and workflow.
 - Calls repositories for persistence when repository separation exists.
 - Calls technical services through dependency injection.
-- Raises application errors with stable codes.
+- Raises application errors independent of the HTTP contract.
 - Do not create a service layer for tiny CRUD if it only forwards arguments.
 
 ### Repository
@@ -120,6 +120,8 @@ FastAPI's official bigger-applications guide shows splitting `main.py`, dependen
 | `middleware/` | Cross-cutting HTTP policy such as correlation IDs, logging, and CORS. | Feature workflows and direct repository access. |
 
 The matrix applies to responsibilities, not folder spelling. A stateless `/health` can live at the HTTP boundary. The [starter](../template/README.md) uses a small item service and an async PostgreSQL repository to illustrate the direction; neither a repository interface nor the starter's storage choice is mandatory.
+
+When changing imports or adding a router package, follow the starter's [architecture lint instructions](../template/README.md#lint-format-and-architecture). Routers call services; a dependency provider such as `api/v1/deps.py` wires services to repositories. Run `lint-imports` separately from pytest and check that new packages are covered by the contracts. The linter checks configured static import boundaries, not transaction ownership or runtime behavior.
 
 ### Request flows
 
@@ -226,16 +228,7 @@ Do not introduce envelopes into an existing API that already has a different sta
 
 FastAPI supports `HTTPException` and custom exception handlers. For larger apps, centralize domain/application errors.
 
-```python
-class AppError(Exception):
-    def __init__(self, code: str, message: str, status_code: int = 400):
-        self.code = code
-        self.message = message
-        self.status_code = status_code
-        super().__init__(message)
-```
-
-Raise stable error codes from services and map them to HTTP responses in `exceptions/handlers.py`.
+Keep application errors independent of HTTP. In the starter, the [item service](../template/app/services/items.py) raises `ItemNotFound`; the [HTTP exception handler](../template/app/exceptions/handlers.py) maps it to status `404` and the public error code `ITEM_NOT_FOUND`. Keep status codes and public response details in the handler.
 
 ## Config pattern
 
@@ -315,11 +308,11 @@ app/
 
 - `unit/`: Tests one unit without HTTP, DB, cache, queues, or external providers. Service tests use fake repositories/clients.
 - `integration/`: Tests layer boundaries. Endpoint tests are integration tests because they exercise routers, schemas, dependencies, and services. Repository tests use a test database/session.
-- `e2e/`: Tests critical user journeys through a running app, using sandbox dependencies where needed. Do not create this directory until the project has a deployment or container stack to exercise.
+- `e2e/`: Tests critical user journeys through a running app, either as a local process or in a test deployment, with isolated test dependencies.
 - Keep shared fixtures and dependency overrides in `tests/conftest.py`; keep E2E-only fixtures in `tests/e2e/conftest.py`.
 - Reset overrides after tests with `app.dependency_overrides = {}`.
 - Exercise lifespan in integration tests when startup registers resources. Use isolated test settings and confirm one test cannot leak mutable app state into another.
-- For a write, verify that the success response corresponds to persisted state and that a failed operation leaves no partial write. Test authorization with both allowed and disallowed identities. If you add a migration, verify it against the production database engine rather than only an in-memory substitute.
+- For a write, verify that the success response corresponds to persisted state and that a failed operation leaves no partial write. Test authorization with both allowed and disallowed identities. Verify migrations on a separate, disposable test database that uses the same engine as production. Never run migration tests against a production database. See the starter's [migration runbook](../template/migrations/README.md) for PostgreSQL test setup.
 
 ## Applying the pattern to a change
 
