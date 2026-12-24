@@ -1,59 +1,35 @@
 # fastapi-pattern
 
-Claude Code standalone skill for building and reviewing FastAPI backends.
+A standalone Claude Code skill for reviewing FastAPI backends and initializing projects from a bundled starter.
 
-## Command
+## Install
 
-```text
-/fastapi-pattern
-```
+From the parent directory of this repository:
 
-Claude Code derives this command from the installed folder name: `fastapi-pattern`.
-
-## Install globally
-
-From the parent directory of this repo:
-
-```bash
+```sh
+mkdir -p ~/.claude/skills
 ln -s "$PWD/fastapi-pattern" ~/.claude/skills/fastapi-pattern
 ```
 
-Or use an absolute path:
+For one project, copy or symlink the same bundle to `.claude/skills/fastapi-pattern/` in that project. Keep `SKILL.md`, `references/`, `rules/`, `scripts/`, and `template/` together, including dotfiles. Open a session in the project that will use the skill.
 
-```bash
-ln -s /path/to/fastapi-pattern ~/.claude/skills/fastapi-pattern
-```
-
-Then restart Claude Code or run:
+## Use
 
 ```text
-/reload
+/fastapi-pattern review
+/fastapi-pattern review --target ../my-api
+/fastapi-pattern init --name billing-api --target ./billing
 ```
 
-## Install in one project
+- **Review** traces the service from source and reports evidence-backed findings without modifying files or running the app. See the [review procedure](references/review.md).
+- **Init** previews file actions and requests approval before copying anything. Replacements require explicit `--overwrite` and are backed up before writes. The starter includes `/health`, PostgreSQL readiness at `/ready`, and an item create/read example backed by PostgreSQL and Alembic. See the [init procedure](references/init.md) and [starter setup](template/README.md).
 
-Copy or symlink this folder into the target project:
+Targets are relative to the caller's working directory. With no target, both modes default to the caller's Git root or the current directory outside Git.
 
-```text
-.claude/skills/fastapi-pattern/
-```
+For daily development, [install the architecture rules separately](references/init.md#install-project-rules-separately-optional). Use the [architecture reference](references/architecture.md) for design guidance and the [bundled starter](template/README.md) for a runnable example.
 
-Expected layout:
+## Verify the bundle
 
-```text
-.claude/skills/fastapi-pattern/
-├── SKILL.md
-├── README.md
-├── reference.md
-└── examples.md
-```
+Run `node --test scripts/tests/*.test.mjs` from this repository. To verify the starter itself, follow the commands in its README from a freshly initialized directory.
 
-## What it provides
-
-- FastAPI router/service/repository structure
-- Pydantic v2 schema conventions
-- SQLAlchemy 2.0 async repository pattern
-- Alembic migration expectations
-- Optional technical service and integration placement
-- Response envelope and error handling patterns
-- Testing guidance for API endpoints and services
+The initializer is adapted from [rust-web-service-pattern](https://github.com/NegiKirin/rust-web-service-pattern); see its [MIT notice](scripts/LICENSE.rust-web-service).

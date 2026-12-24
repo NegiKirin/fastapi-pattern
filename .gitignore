@@ -5,3 +5,56 @@ Thumbs.db
 .claude/
 .mcp.json
 CLAUDE.md
+/.gstack/tmp/
+# BEGIN repo-pattern local excludes
+# repo-pattern local runtime
+/.repo-pattern/
+/.repo-pattern-runtime/
+
+# Coding agents: generated or project-local configuration
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/.mcp.json
+/.gstack
+/.playwright-mcp/
+/.impeccable/
+/docs/agents/
+# END repo-pattern local excludes
+# OS
+Desktop.ini
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+# Node.js
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.vite/
+.turbo/
+*.tsbuildinfo
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+# Java / JVM
+.gradle/
+target/
+*.class
+# Go
+bin/
+*.test
+coverage.out
+# Rust
